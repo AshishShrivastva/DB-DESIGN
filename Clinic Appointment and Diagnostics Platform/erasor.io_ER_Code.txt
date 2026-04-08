@@ -1,0 +1,116 @@
+patients [icon: user, color: blue] {
+  patient_id string pk
+  name string
+  age number
+  gender string
+  phone string
+  email string
+  address string
+  created_at timestamp
+}
+
+specialties [icon: checklist, color: purple] {
+  specialty_id string pk
+  name string
+  description string
+}
+
+doctors [icon: stethoscope, color: purple] {
+  doctor_id string pk
+  name string
+  phone string
+  email string
+  experience_years number
+  specialty_id string fk
+}
+
+appointments [icon: calendar, color: orange] {
+  appointment_id string pk
+  patient_id string fk
+  doctor_id string fk
+  appointment_date date
+  appointment_time string
+  status string
+  created_at timestamp
+}
+
+consultations [icon: clipboard, color: red] {
+  consultation_id string pk
+  appointment_id string fk unique   // ensures 1:1 with appointment
+  patient_id string fk
+  doctor_id string fk
+  consultation_date timestamp
+  diagnosis string
+  notes string
+}
+
+diagnostic_tests [icon: activity, color: green] {
+  test_id string pk
+  test_name string
+  description string
+  cost number
+}
+
+test_orders [icon: file-text, color: green] {
+  test_order_id string pk
+  consultation_id string fk
+  test_id string fk
+  status string
+}
+
+reports [icon: file, color: teal] {
+  report_id string pk
+  test_order_id string fk unique   // ensures 1:1 mapping
+  report_details string
+  report_date timestamp
+  remarks string
+}
+
+payments [icon: credit-card, color: yellow] {
+  payment_id string pk
+  patient_id string fk
+  appointment_id string fk nullable
+  consultation_id string fk nullable
+  amount number
+  payment_method string
+  payment_status string
+  payment_date timestamp
+}
+
+// Many doctors → one specialty
+doctors.specialty_id > specialties.specialty_id
+
+// Many appointments → one patient
+appointments.patient_id > patients.patient_id
+
+// Many appointments → one doctor
+appointments.doctor_id > doctors.doctor_id
+
+// Many consultations → one patient
+consultations.patient_id > patients.patient_id
+
+// Many consultations → one doctor
+consultations.doctor_id > doctors.doctor_id
+
+// Many test_orders → one consultation
+test_orders.consultation_id > consultations.consultation_id
+
+// Many test_orders → one diagnostic test
+test_orders.test_id > diagnostic_tests.test_id
+
+// Many payments → one patient
+payments.patient_id > patients.patient_id
+
+// many payments → one appointment
+payments.appointment_id > appointments.appointment_id
+
+// many payments → one consultation
+payments.consultation_id > consultations.consultation_id
+
+
+
+// One appointment → at most one consultation
+consultations.appointment_id <> appointments.appointment_id
+
+// One test_order → exactly one report
+reports.test_order_id <> test_orders.test_order_id
