@@ -1,0 +1,92 @@
+Vehicle [icon: car, color: blue] {
+    vehicle_id PK
+    license_plate
+    owner_name
+    vehicle_category_id FK
+    access_category_id FK
+}
+
+VehicleCategory [icon: tag, color: blue] {
+    vehicle_category_id PK
+    category_name  
+}
+
+AccessCategory [icon: user, color: blue] {
+    access_category_id PK
+    category_name  
+}
+
+ParkingZone [icon: map, color: green] {
+    zone_id PK
+    zone_name
+}
+
+ParkingLevel [icon: layers, color: green] {
+    level_id PK
+    level_number
+    zone_id FK
+}
+
+ParkingSpot [icon: grid, color: green] {
+    spot_id PK
+    spot_number
+    level_id FK
+    spot_category_id FK
+    is_available
+}
+
+SpotCategory [icon: bookmark, color: green] {
+    spot_category_id PK
+    category_name  
+}
+
+ParkingSession [icon: clock, color: orange] {
+    session_id PK
+    vehicle_id FK
+    spot_id FK
+    entry_time
+    exit_time
+    status  
+}
+
+ParkingTicket [icon: ticket, color: orange] {
+    ticket_id PK
+    session_id FK
+    issue_time
+}
+
+Payment [icon: credit-card, color: red] {
+    payment_id PK
+    session_id FK
+    amount
+    payment_time
+    payment_status  
+    payment_method  
+}
+
+// VehicleCategory (1) —— (M) Vehicle
+Vehicle.vehicle_category_id > VehicleCategory.vehicle_category_id
+
+// AccessCategory (1) —— (M) Vehicle
+Vehicle.access_category_id > AccessCategory.access_category_id
+
+// ParkingZone (1) —— (M) ParkingLevel
+ParkingLevel.zone_id > ParkingZone.zone_id
+
+// ParkingLevel (1) —— (M) ParkingSpot
+ParkingSpot.level_id > ParkingLevel.level_id
+
+// SpotCategory (1) —— (M) ParkingSpot
+ParkingSpot.spot_category_id > SpotCategory.spot_category_id
+
+// Vehicle (1) —— (M) ParkingSession
+ParkingSession.vehicle_id > Vehicle.vehicle_id
+
+// ParkingSpot (1) —— (M) ParkingSession
+ParkingSession.spot_id > ParkingSpot.spot_id
+
+// ParkingSession (1) —— (1) ParkingTicket
+ParkingTicket.session_id > ParkingSession.session_id
+
+// ParkingSession (1) —— (1) Payment
+Payment.session_id > ParkingSession.session_id
