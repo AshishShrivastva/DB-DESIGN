@@ -1,0 +1,121 @@
+title Smart Elevator Control System
+
+Building [icon: building, color: blue] {
+    building_id int PK
+    name varchar
+    location varchar
+    type varchar
+    total_floors int
+}
+
+Floor [icon: layers, color: blue] {
+    floor_id int PK
+    building_id int FK
+    floor_number int
+    zone varchar
+}
+
+ElevatorShaft [icon: grid, color: blue] {
+    shaft_id int PK
+    building_id int FK
+    shaft_number int
+}
+
+Elevator [icon: move, color: purple] {
+    elevator_id int PK
+    shaft_id int FK
+    building_id int FK
+    capacity int
+    current_floor int
+    is_active boolean
+}
+
+ElevatorFloorMap [icon: link, color: purple] {
+    id int PK
+    elevator_id int FK
+    floor_id int FK
+}
+
+FloorRequest [icon: bell, color: orange] {
+    request_id int PK
+    source_floor_id int FK
+    destination_floor_id int FK
+    request_time datetime
+    status varchar  // pending, assigned, completed
+}
+
+RideAssignment [icon: send, color: orange] {
+    assignment_id int PK
+    request_id int FK
+    elevator_id int FK
+    assigned_time datetime
+}
+
+RideLog [icon: activity, color: green] {
+    ride_id int PK
+    elevator_id int FK
+    request_id int FK
+    start_floor_id int FK
+    end_floor_id int FK
+    start_time datetime
+    end_time datetime
+    duration int
+}
+
+ElevatorStatus [icon: cpu, color: red] {
+    status_id int PK
+    elevator_id int FK
+    status varchar  // idle, moving, maintenance
+    updated_at datetime
+}
+
+Maintenance [icon: tool, color: red] {
+    maintenance_id int PK
+    elevator_id int FK
+    start_date datetime
+    end_date datetime
+    description varchar
+    status varchar  // scheduled, ongoing, completed
+}
+
+// Relations
+
+// Building (1) —— (M) Floor
+Floor.building_id > Building.building_id
+
+// Building (1) —— (M) ElevatorShaft
+ElevatorShaft.building_id > Building.building_id
+
+// Building (1) —— (M) Elevator
+Elevator.building_id > Building.building_id
+
+// ElevatorShaft (1) —— (1) Elevator
+Elevator.shaft_id > ElevatorShaft.shaft_id
+
+// Elevator (M) —— (M) Floor via mapping
+ElevatorFloorMap.elevator_id > Elevator.elevator_id
+ElevatorFloorMap.floor_id > Floor.floor_id
+
+// Floor (1) —— (M) FloorRequest (source)
+FloorRequest.source_floor_id > Floor.floor_id
+
+// Floor (1) —— (M) FloorRequest (destination)
+FloorRequest.destination_floor_id > Floor.floor_id
+
+// FloorRequest (1) —— (1) RideAssignment
+RideAssignment.request_id > FloorRequest.request_id
+
+// Elevator (1) —— (M) RideAssignment
+RideAssignment.elevator_id > Elevator.elevator_id
+
+// Elevator (1) —— (M) RideLog
+RideLog.elevator_id > Elevator.elevator_id
+
+// FloorRequest (1) —— (M) RideLog
+RideLog.request_id > FloorRequest.request_id
+
+// Elevator (1) —— (M) ElevatorStatus
+ElevatorStatus.elevator_id > Elevator.elevator_id
+
+// Elevator (1) —— (M) Maintenance
+Maintenance.elevator_id > Elevator.elevator_id
